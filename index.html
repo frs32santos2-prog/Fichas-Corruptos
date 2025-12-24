@@ -4,197 +4,162 @@
 <meta charset="UTF-8">
 <title>Gerenciador de Fichas RPG</title>
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:#1e1e1e;
-  color:#eee;
-  display:flex;
-  height:100vh;
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #2b2b2b;
+  color: #f2f2f2;
 }
-
-/* MENU */
-#menu{
-  width:240px;
-  background:#111;
-  padding:12px;
-  display:flex;
-  flex-direction:column;
+.container {
+  display: grid;
+  grid-template-columns: 260px 1fr 320px;
+  height: 100vh;
 }
-#menu h2{
-  margin:0 0 10px 0;
-  text-align:center;
+.sidebar {
+  background: #111;
+  padding: 16px;
 }
-#lista{
-  flex:1;
-  overflow-y:auto;
+.sidebar h2 {
+  margin-top: 0;
 }
-.btnFicha{
-  width:100%;
-  padding:8px;
-  margin-bottom:6px;
-  background:#2b2b2b;
-  color:#fff;
-  border:none;
-  border-radius:4px;
-  cursor:pointer;
-  text-align:left;
+button {
+  background: #e63946;
+  color: #fff;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-top: 8px;
 }
-.btnFicha:hover{background:#444}
-#nova{
-  background:#e63946;
-  color:#fff;
-  border:none;
-  padding:10px;
-  border-radius:6px;
-  cursor:pointer;
+.main {
+  padding: 20px;
+  overflow-y: auto;
 }
-
-/* CONTEÚDO */
-#conteudo{
-  flex:1;
-  padding:20px;
-  display:grid;
-  grid-template-columns:2fr 1fr;
-  gap:16px;
+.box {
+  background: #3a3a3a;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
 }
-.box{
-  background:#2b2b2b;
-  padding:14px;
-  border-radius:8px;
-  overflow:auto;
+input, textarea {
+  width: 100%;
+  background: #111;
+  color: #fff;
+  border: none;
+  padding: 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
 }
-h3{
-  margin-top:0;
-  border-bottom:1px solid #555;
-  padding-bottom:6px;
+.attributes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
-input,textarea{
-  width:100%;
-  margin-top:6px;
-  margin-bottom:10px;
-  padding:6px;
-  background:#111;
-  border:none;
-  color:#fff;
-  border-radius:4px;
-}
-textarea{min-height:70px;resize:vertical}
-.atributos{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:6px;
+.notice {
+  color: #7CFC90;
+  font-size: 14px;
+  margin-top: 8px;
 }
 </style>
 </head>
 <body>
 
-<div id="menu">
-  <h2>Fichas</h2>
-  <div id="lista"></div>
-  <button id="nova">+ Nova ficha</button>
-</div>
-
-<div id="conteudo">
-  <div class="box">
-    <h3>Dados</h3>
-    <input id="nome" placeholder="Nome">
-    <input id="idade" placeholder="Idade">
-    <input id="profissao" placeholder="Profissão">
-    <input id="altura" placeholder="Altura">
-
-    <h3>História</h3>
-    <textarea id="historia"></textarea>
-
-    <h3>Dia do Apocalipse</h3>
-    <textarea id="apocalipse"></textarea>
+<div class="container">
+  <div class="sidebar">
+    <h2>Fichas</h2>
+    <button onclick="salvarFicha()">💾 Salvar ficha</button>
+    <div id="status" class="notice"></div>
   </div>
 
-  <div class="box">
-    <h3>Atributos</h3>
-    <div class="atributos">
-      <input id="forc" placeholder="FOR">
-      <input id="agi" placeholder="AGI">
-      <input id="con" placeholder="CON">
-      <input id="int" placeholder="INT">
-      <input id="per" placeholder="PER">
-      <input id="car" placeholder="CAR">
-      <input id="sob" placeholder="SOB">
-      <input id="tec" placeholder="TEC">
+  <div class="main">
+    <div class="box">
+      <h3>Dados</h3>
+      <input id="nome" placeholder="Nome">
+      <input id="idade" placeholder="Idade">
+      <input id="profissao" placeholder="Profissão">
+      <input id="altura" placeholder="Altura">
     </div>
 
-    <h3>Equipamentos</h3>
-    <textarea id="equip"></textarea>
+    <div class="box">
+      <h3>História</h3>
+      <textarea id="historia" rows="5"></textarea>
+    </div>
+
+    <div class="box">
+      <h3>Dia do Apocalipse</h3>
+      <textarea id="apocalipse" rows="5"></textarea>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="box">
+      <h3>Atributos</h3>
+      <div class="attributes">
+        <input id="for" placeholder="FOR">
+        <input id="agi" placeholder="AGI">
+        <input id="con" placeholder="CON">
+        <input id="int" placeholder="INT">
+        <input id="per" placeholder="PER">
+        <input id="car" placeholder="CAR">
+        <input id="sob" placeholder="SOB">
+        <input id="tec" placeholder="TEC">
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Equipamentos</h3>
+      <textarea id="equip" rows="6"></textarea>
+    </div>
   </div>
 </div>
 
 <script>
-let fichas = JSON.parse(localStorage.getItem("fichasRPG")) || [];
-let atual = null;
+function salvarFicha() {
+  const ficha = {
+    nome: nome.value,
+    idade: idade.value,
+    profissao: profissao.value,
+    altura: altura.value,
+    historia: historia.value,
+    apocalipse: apocalipse.value,
+    atributos: {
+      for: for.value,
+      agi: agi.value,
+      con: con.value,
+      int: int.value,
+      per: per.value,
+      car: car.value,
+      sob: sob.value,
+      tec: tec.value
+    },
+    equipamentos: equip.value
+  };
 
-function salvar(){
-  if(!atual) return;
-  atual.nome = nome.value;
-  atual.idade = idade.value;
-  atual.profissao = profissao.value;
-  atual.altura = altura.value;
-  atual.historia = historia.value;
-  atual.apocalipse = apocalipse.value;
-  atual.forc = forc.value;
-  atual.agi = agi.value;
-  atual.con = con.value;
-  atual.int = int.value;
-  atual.per = per.value;
-  atual.car = car.value;
-  atual.sob = sob.value;
-  atual.tec = tec.value;
-  atual.equip = equip.value;
-  localStorage.setItem("fichasRPG", JSON.stringify(fichas));
-  render();
+  localStorage.setItem("fichaRPG", JSON.stringify(ficha));
+  document.getElementById("status").innerText = "Ficha salva ✔";
 }
 
-function carregar(f){
-  atual = f;
-  nome.value = f.nome || "";
-  idade.value = f.idade || "";
-  profissao.value = f.profissao || "";
-  altura.value = f.altura || "";
-  historia.value = f.historia || "";
-  apocalipse.value = f.apocalipse || "";
-  forc.value = f.forc || "";
-  agi.value = f.agi || "";
-  con.value = f.con || "";
-  int.value = f.int || "";
-  per.value = f.per || "";
-  car.value = f.car || "";
-  sob.value = f.sob || "";
-  tec.value = f.tec || "";
-  equip.value = f.equip || "";
-}
-
-function render(){
-  lista.innerHTML = "";
-  fichas.forEach(f=>{
-    const b=document.createElement("button");
-    b.className="btnFicha";
-    b.textContent=f.nome || "Sem nome";
-    b.onclick=()=>carregar(f);
-    lista.appendChild(b);
-  });
-}
-
-nova.onclick = ()=>{
-  const f={id:Date.now()};
-  fichas.push(f);
-  carregar(f);
-  salvar();
+window.onload = () => {
+  const data = localStorage.getItem("fichaRPG");
+  if (data) {
+    const f = JSON.parse(data);
+    nome.value = f.nome || "";
+    idade.value = f.idade || "";
+    profissao.value = f.profissao || "";
+    altura.value = f.altura || "";
+    historia.value = f.historia || "";
+    apocalipse.value = f.apocalipse || "";
+    equip.value = f.equipamentos || "";
+    for.value = f.atributos?.for || "";
+    agi.value = f.atributos?.agi || "";
+    con.value = f.atributos?.con || "";
+    int.value = f.atributos?.int || "";
+    per.value = f.atributos?.per || "";
+    car.value = f.atributos?.car || "";
+    sob.value = f.atributos?.sob || "";
+    tec.value = f.atributos?.tec || "";
+  }
 };
-
-document.addEventListener("input", salvar);
-
-render();
-if(fichas[0]) carregar(fichas[0]);
 </script>
 
 </body>
